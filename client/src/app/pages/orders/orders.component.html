@@ -1,0 +1,151 @@
+<!-- Cart-Styled Orders Page -->
+<section class="py-16 min-h-[calc(100vh-72px)]">
+  <div class="max-w-5xl mx-auto px-6">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-10">
+      <div>
+        <h1 class="text-3xl sm:text-4xl font-bold mb-2">
+          Your <span
+            class="bg-gradient-to-r from-primary-400 to-secondary-400 bg-clip-text text-transparent">Orders</span>
+        </h1>
+        <p class="text-slate-400">Track your bespoke artisan acquisitions and handcrafted stories</p>
+      </div>
+      <a routerLink="/products"
+        class="px-5 py-2.5 border border-slate-700 text-slate-300 text-sm font-medium rounded-full hover:bg-white/5 hover:border-slate-600 transition-all">
+        ← Continue Shopping
+      </a>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="flex flex-col items-center py-24">
+      <div class="w-8 h-8 border-2 border-primary-500/20 border-t-primary-500 rounded-full animate-spin"></div>
+      <p class="mt-4 text-xs font-bold uppercase tracking-widest text-slate-400">Gathering Records</p>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!loading && (processingOrders.length + pastOrders.length === 0)" class="text-center py-24">
+      <p class="text-5xl mb-5">📦</p>
+      <h3 class="text-xl font-semibold mb-2">Your collection is empty</h3>
+      <p class="text-slate-400 mb-6">Every masterpiece begins somewhere. Start your search today.</p>
+      <a routerLink="/products"
+        class="inline-block px-7 py-3.5 bg-gradient-to-r from-primary-500 to-secondary-600 text-white font-semibold rounded-full shadow-lg shadow-primary-500/25 hover:shadow-primary-500/40 hover:-translate-y-0.5 transition-all duration-300">
+        Begin Shopping
+      </a>
+    </div>
+
+    <!-- Active Acquisitions -->
+    <div *ngIf="processingOrders.length > 0" class="mb-10">
+      <h2 class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-6">Current Acquisitions</h2>
+      <div class="space-y-4">
+        <div *ngFor="let order of processingOrders"
+          class="bg-card border border-white/[0.07] rounded-2xl p-5 flex flex-col md:flex-row gap-6 hover:border-primary-500/30 transition-all duration-300">
+
+          <!-- Thumbnail -->
+          <div class="w-full md:w-32 h-32 rounded-xl overflow-hidden bg-slate-800/50 shrink-0">
+            <img [src]="order.image || 'assets/images/no-image.png'"
+              class="w-full h-full object-cover mix-blend-lighten" alt="Order image" />
+          </div>
+
+          <!-- Details -->
+          <div class="flex-grow flex flex-col justify-between">
+            <div>
+              <div class="flex flex-col sm:flex-row justify-between sm:items-start gap-2 mb-2">
+                <div>
+                  <h4 class="font-semibold text-lg capitalize mb-1">{{ order.pname }}</h4>
+                  <p class="text-[10px] sm:text-xs font-medium text-slate-400 uppercase tracking-wider">
+                    ID: {{ (order.id || '').slice(-8).toUpperCase() }} &bull; {{ order.displayDate | date:'mediumDate'
+                    }}
+                  </p>
+                </div>
+                <div class="sm:text-right">
+                  <p class="text-xl font-bold text-primary-300 mb-1">₹{{ order.total | number }}</p>
+                  <span
+                    class="inline-block px-2.5 py-1 bg-primary-500/10 border border-primary-500/20 rounded-full text-[10px] font-bold text-primary-400 uppercase tracking-widest">
+                    {{ order.status }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Progress Tracker -->
+              <div class="mt-4">
+                <div class="relative h-1.5 bg-slate-800 rounded-full overflow-hidden mb-2">
+                  <div
+                    class="absolute inset-y-0 left-0 bg-gradient-to-r from-primary-500 to-secondary-500 transition-all duration-1000 origin-left"
+                    [style.width.%]="order.status === 'Delivered' ? 100 : (order.status === 'Shipped' ? 66 : (['Accepted', 'Packed'].includes(order.status) ? 33 : (['Processing', 'Ordered'].includes(order.status) ? 15 : 0)))">
+                  </div>
+                </div>
+                <div class="flex justify-between text-[9px] font-bold uppercase tracking-widest text-slate-500">
+                  <span
+                    [class.text-primary-400]="['Ordered', 'Processing', 'Accepted', 'Packed', 'Shipped', 'Delivered'].includes(order.status)">Confirm</span>
+                  <span
+                    [class.text-primary-400]="['Accepted', 'Packed', 'Shipped', 'Delivered'].includes(order.status)">Packed</span>
+                  <span [class.text-primary-400]="['Shipped', 'Delivered'].includes(order.status)">Shipped</span>
+                  <span [class.text-secondary-400]="order.status === 'Delivered'">Delivered</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex justify-end mt-4">
+              <button (click)="cancelOrder(order.id)" *ngIf="['Ordered', 'Processing'].includes(order.status)"
+                class="px-4 py-2 text-sm font-medium border border-red-500/40 text-red-400 rounded-lg hover:bg-red-500 hover:text-white transition-all duration-300">
+                Cancel Order
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Archive Collection -->
+    <div *ngIf="pastOrders.length > 0">
+      <h2 class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-6 mt-12">Archive Selection</h2>
+      <div class="space-y-4">
+        <div *ngFor="let order of pastOrders"
+          class="bg-card border border-white/[0.07] rounded-2xl p-5 flex flex-col sm:flex-row items-center gap-5 hover:border-primary-500/30 transition-all duration-300">
+
+          <div class="w-16 h-16 rounded-xl overflow-hidden bg-slate-800/50 shrink-0">
+            <img [src]="order.image || 'assets/images/no-image.png'"
+              class="w-full h-full object-cover mix-blend-lighten opacity-70" alt="Past order image" />
+          </div>
+
+          <div class="flex-grow text-center sm:text-left">
+            <h4 class="font-semibold sm:text-lg mb-1 capitalize">
+              <a [routerLink]="['/products', order.productId]" class="hover:text-primary-400 transition-colors">{{
+                order.pname }}</a>
+            </h4>
+            <p class="text-[10px] sm:text-xs text-slate-400 uppercase tracking-wider">{{ order.displayDate |
+              date:'mediumDate' }}</p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center gap-4 shrink-0">
+            <span class="text-xl font-bold text-primary-300">₹{{ order.total | number }}</span>
+            <button (click)="buyAgain(order)"
+              class="px-5 py-2.5 bg-gradient-to-r from-primary-500 to-secondary-600 text-white text-xs font-bold uppercase tracking-widest rounded-full shadow-lg shadow-primary-500/25 hover:shadow-primary-500/40 hover:-translate-y-0.5 transition-all duration-300">
+              Buy Again
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- Toast Notification -->
+<div *ngIf="showToast" 
+     class="fixed bottom-10 left-1/2 -translate-x-1/2 z-[200] animate-toast-in">
+    <div class="bg-slate-800/90 backdrop-blur-xl border border-white/10 px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-4">
+        <div class="w-10 h-10 bg-secondary-500 rounded-full flex items-center justify-center text-white text-xl shadow-lg shadow-secondary-500/20">
+            ✓
+        </div>
+        <div>
+            <p class="text-white font-bold text-sm">Success!</p>
+            <p class="text-slate-400 text-xs">{{toastMsg}}</p>
+        </div>
+        <a routerLink="/cart" class="ml-4 px-4 py-2 bg-primary-500 text-white text-xs font-bold rounded-lg hover:bg-primary-600 transition-colors">
+            View Cart
+        </a>
+    </div>
+</div>

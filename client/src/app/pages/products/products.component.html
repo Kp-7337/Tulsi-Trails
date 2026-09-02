@@ -1,0 +1,46 @@
+﻿<!-- Products Page -->
+<section class="py-16">
+    <div class="max-w-7xl mx-auto px-6">
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <h1 class="text-3xl sm:text-4xl font-bold mb-3">
+                All <span
+                    class="bg-gradient-to-r from-primary-400 to-secondary-400 bg-clip-text text-transparent">Products</span>
+            </h1>
+            <p class="text-slate-400 text-lg">Browse our full collection</p>
+        </div>
+
+        <!-- Products Grid -->
+        <div *ngIf="products.length" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div *ngFor="let product of products"
+                class="group bg-card border border-white/[0.07] rounded-2xl overflow-hidden hover:border-primary-500/40 hover:-translate-y-2 hover:shadow-[0_0_40px_rgba(245,158,11,0.12)] transition-all duration-300">
+                <div class="h-56 overflow-hidden bg-slate-800/50 flex items-center justify-center">
+                    <img [src]="product.image" [alt]="product.pname"
+                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                </div>
+                <div class="p-5">
+                    <h5 class="font-semibold text-lg mb-2">
+                        <a [routerLink]="['/products', product.id]"
+                            class="text-slate-100 hover:text-primary-400 transition-colors capitalize">
+                            {{product.pname}}
+                        </a>
+                    </h5>
+                    <p *ngIf="product.pdesc" class="text-slate-400 text-sm mb-3 line-clamp-2">{{product.pdesc}}</p>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xl font-bold text-primary-300">₹{{product.price}}</span>
+                        <a [routerLink]="['/products', product.id]"
+                            class="px-4 py-2 text-sm font-medium border border-primary-500/50 text-primary-400 rounded-lg hover:bg-primary-500 hover:text-white transition-all duration-300">
+                            Details →
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty state -->
+        <div *ngIf="!products.length" class="text-center py-20">
+            <p class="text-4xl mb-4">📦</p>
+            <p class="text-slate-400 text-lg">No products available at the moment.</p>
+        </div>
+    </div>
+</section>
